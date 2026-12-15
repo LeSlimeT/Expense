@@ -1,0 +1,601 @@
+/* ========== Couleurs et réglages généraux ========== */
+
+:root {
+  --ink: #1b2a4a;
+  --ink-soft: #55617b;
+  --blue: #2746b0;
+  --blue-dark: #1c3488;
+  --background: #eef2f9;
+  --panel: #ffffff;
+  --line: #d3dbea;
+  --income: #17704a;
+  --income-light: #e0f2e9;
+  --expense: #b3302d;
+  --expense-light: #fbe6e5;
+  --pending: #875200;
+  --pending-light: #fbeed3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Un élément avec l'attribut hidden reste caché, même s'il est en flex ou en grid */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  margin-bottom: 1.25rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+/* ========== En-tête et navigation ========== */
+
+.site-header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.brand {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.main-nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.main-nav a {
+  padding: 1rem 0.75rem;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.main-nav a:hover {
+  color: var(--ink);
+}
+
+.main-nav a[aria-current="page"] {
+  border-bottom-color: var(--blue);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.site-footer {
+  padding: 1rem 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* ========== Éléments communs ========== */
+
+.panel {
+  min-width: 0;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hint,
+.details {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.empty {
+  padding: 1rem 0;
+  color: var(--ink-soft);
+}
+
+.amount-income {
+  color: var(--income);
+}
+
+.amount-expense {
+  color: var(--expense);
+}
+
+.amount-pending {
+  color: var(--pending);
+}
+
+.simple-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.simple-list li:last-child {
+  border-bottom: none;
+}
+
+/* Les textes longs sans espace passent à la ligne au lieu de déborder */
+.simple-list,
+.student-list,
+#transaction-rows,
+#payment-info,
+#history-title {
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.badge {
+  padding: 0.125rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-income,
+.badge-paid {
+  background: var(--income-light);
+  color: var(--income);
+}
+
+.badge-expense,
+.badge-pending {
+  background: var(--expense-light);
+  color: var(--expense);
+}
+
+.badge-partial {
+  background: var(--pending-light);
+  color: var(--pending);
+}
+
+.badge-inactive {
+  background: var(--background);
+  color: var(--ink-soft);
+}
+
+/* ========== Boutons ========== */
+
+.button {
+  min-height: 2.5rem;
+  padding: 0.375rem 0.875rem;
+  background: var(--panel);
+  border: 1px solid #a9b5cd;
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--background);
+}
+
+.button-primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.button-primary:hover {
+  background: var(--blue-dark);
+}
+
+.button-danger {
+  color: var(--expense);
+}
+
+.button-danger:hover {
+  background: var(--expense-light);
+}
+
+.actions,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ========== Formulaires ========== */
+
+.field {
+  margin-top: 1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.625rem;
+  background: #ffffff;
+  border: 1px solid #8794b0;
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--expense);
+}
+
+.field-error {
+  color: var(--expense);
+  font-size: 0.875rem;
+}
+
+.form-actions {
+  margin-top: 1.25rem;
+}
+
+/* ========== Tableau de bord ========== */
+
+.overview {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* La bordure rouge rappelle la marge d'un cahier */
+.balance {
+  padding: 2rem 1.5rem;
+  background: #f9fbff;
+  border-left: 6px solid #d98080;
+  border-right: 1px solid var(--line);
+}
+
+.balance-amount {
+  margin: 0.5rem 0;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem 1.5rem;
+  padding: 1.5rem;
+}
+
+.figures dt {
+  font-size: 0.9375rem;
+}
+
+.figures dd:not(.hint) {
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+/* ========== Transactions et élèves ========== */
+
+.form-and-list {
+  display: grid;
+  grid-template-columns: 19rem 1fr;
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.cell-amount {
+  text-align: right;
+}
+
+.cell-date {
+  white-space: nowrap;
+}
+
+.student-list > li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.student-list > li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.student-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.student-header h3 {
+  font-size: 1rem;
+}
+
+.student-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0.75rem 0;
+}
+
+.student-amounts dt {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* ========== Paiements ========== */
+
+.payment-groups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.month-field {
+  max-width: 16rem;
+  margin: 0 0 1.25rem;
+}
+
+.late {
+  margin-bottom: 0.75rem;
+  color: var(--expense);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.group-total {
+  font-weight: 600;
+}
+
+.group-pending .group-total {
+  color: var(--expense);
+}
+
+.group-partial .group-total {
+  color: var(--pending);
+}
+
+.group-paid .group-total {
+  color: var(--income);
+}
+
+/* ========== Fenêtres et message ========== */
+
+dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: none;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgba(27, 42, 74, 0.55);
+}
+
+.message {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  border-radius: 6px;
+  color: #ffffff;
+}
+
+/* Pas de display: none ici, sinon les lecteurs d'écran ratent le message */
+.message:empty {
+  padding: 0;
+}
+
+/* ========== Tablettes et téléphones ========== */
+
+@media (max-width: 60rem) {
+  .overview,
+  .dashboard-columns,
+  .form-and-list,
+  .payment-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .balance {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 40rem) {
+  main {
+    padding: 1.25rem 1rem;
+  }
+
+  .header-content {
+    display: block;
+    padding: 0.75rem 0.5rem 0;
+  }
+
+  .brand {
+    margin-left: 0.5rem;
+  }
+
+  .main-nav {
+    justify-content: space-between;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .main-nav a {
+    padding: 0.75rem 0.5rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filters .field {
+    margin-top: 0;
+  }
+
+  .filters .field:first-child {
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+  }
+
+  /* Le tableau devient une suite de fiches : le libellé vient de data-label */
+  thead {
+    display: none;
+  }
+
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  tr {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  td::before {
+    content: attr(data-label);
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+}

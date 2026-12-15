@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ExpenseFlow : suivi des finances personnelles et des paiements d'élèves.">
+  <title>ExpenseFlow</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/storage.js" defer></script>
+  <script src="js/calculations.js" defer></script>
+  <script src="js/utils.js" defer></script>
+  <script src="js/transactions.js" defer></script>
+  <script src="js/students.js" defer></script>
+  <script src="js/payments.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-content">
+      <a class="brand" href="#dashboard">ExpenseFlow</a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a href="#dashboard">Tableau de bord</a>
+        <a href="#transactions">Transactions</a>
+        <a href="#students">Élèves</a>
+        <a href="#payments">Paiements</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ========== Tableau de bord ========== -->
+    <section class="page" id="page-dashboard" aria-labelledby="dashboard-title">
+      <h1 id="dashboard-title">Tableau de bord</h1>
+
+      <div class="overview">
+        <div class="balance">
+          <h2>Solde disponible</h2>
+          <p class="balance-amount" id="balance"></p>
+          <p class="hint">Revenus moins dépenses</p>
+        </div>
+
+        <dl class="figures">
+          <div>
+            <dt>Total des revenus</dt>
+            <dd class="amount-income" id="total-income"></dd>
+          </div>
+          <div>
+            <dt>Total des dépenses</dt>
+            <dd class="amount-expense" id="total-expense"></dd>
+          </div>
+          <div>
+            <dt>Paiements reçus des élèves</dt>
+            <dd id="total-received"></dd>
+            <dd class="hint">Inclus dans les revenus</dd>
+          </div>
+          <div>
+            <dt>Paiements en attente</dt>
+            <dd class="amount-pending" id="total-pending"></dd>
+            <dd class="hint">Tous les mois impayés, mois en cours compris</dd>
+          </div>
+          <div>
+            <dt>Transactions enregistrées</dt>
+            <dd id="transaction-count"></dd>
+            <dd class="hint">Hors paiements d'élèves</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="dashboard-columns">
+        <section class="panel" aria-labelledby="recent-title">
+          <div class="panel-header">
+            <h2 id="recent-title">Transactions récentes</h2>
+            <a href="#transactions">Tout voir</a>
+          </div>
+          <ul class="simple-list" id="recent-transactions"></ul>
+          <p class="empty" id="recent-empty">Aucune transaction pour le moment. Ajoutez un revenu ou une dépense depuis la page Transactions.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="summary-title">
+          <div class="panel-header">
+            <h2 id="summary-title">Paiements des élèves</h2>
+            <a href="#payments">Tout voir</a>
+          </div>
+          <p class="hint" id="summary-month"></p>
+          <ul class="simple-list" id="student-summary"></ul>
+          <p class="empty" id="summary-empty">Aucun élève pour le moment. Ajoutez un élève depuis la page Élèves.</p>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== Transactions ========== -->
+    <section class="page" id="page-transactions" aria-labelledby="transactions-title" hidden>
+      <h1 id="transactions-title">Transactions</h1>
+
+      <div class="form-and-list">
+        <form class="panel" id="transaction-form" novalidate>
+          <h2 id="transaction-form-title">Ajouter une transaction</h2>
+
+          <div class="field">
+            <label for="transaction-type">Type</label>
+            <select id="transaction-type">
+              <option value="revenu">Revenu</option>
+              <option value="depense">Dépense</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="transaction-description">Description</label>
+            <input type="text" id="transaction-description" maxlength="100" aria-describedby="transaction-description-error">
+            <span class="field-error" id="transaction-description-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="transaction-amount">Montant</label>
+            <input type="number" id="transaction-amount" min="0" step="any" inputmode="decimal" aria-describedby="transaction-amount-error">
+            <span class="field-error" id="transaction-amount-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="transaction-category">Catégorie</label>
+            <select id="transaction-category"></select>
+          </div>
+
+          <div class="field">
+            <label for="transaction-date">Date</label>
+            <input type="date" id="transaction-date" aria-describedby="transaction-date-error">
+            <span class="field-error" id="transaction-date-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="transaction-note">Note (facultatif)</label>
+            <textarea id="transaction-note" rows="2" maxlength="300"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="button button-primary" id="transaction-submit">Ajouter la transaction</button>
+            <button type="button" class="button" id="transaction-cancel" hidden>Annuler</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <h2>Liste des transactions</h2>
+
+          <div class="filters">
+            <div class="field">
+              <label for="filter-search">Rechercher</label>
+              <input type="search" id="filter-search" placeholder="Description">
+            </div>
+            <div class="field">
+              <label for="filter-type">Type</label>
+              <select id="filter-type">
+                <option value="">Tous</option>
+                <option value="revenu">Revenu</option>
+                <option value="depense">Dépense</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-category">Catégorie</label>
+              <select id="filter-category">
+                <option value="">Toutes</option>
+              </select>
+            </div>
+          </div>
+
+          <table id="transaction-table">
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Description</th>
+                <th scope="col">Type</th>
+                <th scope="col">Catégorie</th>
+                <th scope="col" class="cell-amount">Montant</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transaction-rows"></tbody>
+          </table>
+          <p class="empty" id="transaction-empty"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Élèves ========== -->
+    <section class="page" id="page-students" aria-labelledby="students-title" hidden>
+      <h1 id="students-title">Élèves</h1>
+
+      <div class="form-and-list">
+        <form class="panel" id="student-form" novalidate>
+          <h2 id="student-form-title">Ajouter un élève</h2>
+
+          <div class="field">
+            <label for="student-name">Nom complet</label>
+            <input type="text" id="student-name" maxlength="100" autocomplete="off" aria-describedby="student-name-error">
+            <span class="field-error" id="student-name-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="student-phone">Téléphone (facultatif)</label>
+            <input type="tel" id="student-phone" maxlength="30" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="student-amount">Montant convenu par mois</label>
+            <input type="number" id="student-amount" min="0" step="any" inputmode="decimal" aria-describedby="student-amount-error">
+            <span class="field-error" id="student-amount-error"></span>
+          </div>
+
+          <div class="field" id="student-scope-field" hidden>
+            <label for="student-amount-scope">Si le montant change, l'appliquer</label>
+            <select id="student-amount-scope">
+              <option value="current">À partir de ce mois-ci</option>
+              <option value="all">À tous les mois, même passés</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="student-start">Début des cours</label>
+            <input type="date" id="student-start" aria-describedby="student-start-error">
+            <span class="field-error" id="student-start-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="student-end">Fin des cours (facultatif)</label>
+            <input type="date" id="student-end" aria-describedby="student-end-error">
+            <span class="field-error" id="student-end-error"></span>
+          </div>
+
+          <div class="field">
+            <label for="student-course">Type de cours (facultatif)</label>
+            <input type="text" id="student-course" maxlength="100" placeholder="Ex. : Maths, 2 h par semaine">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="button button-primary" id="student-submit">Ajouter l'élève</button>
+            <button type="button" class="button" id="student-cancel" hidden>Annuler</button>
+          </div>
+        </form>
+
+        <div class="panel">
+          <h2>Liste des élèves</h2>
+          <p class="hint" id="student-month"></p>
+          <ul class="student-list" id="student-list"></ul>
+          <p class="empty" id="student-empty">Aucun élève pour le moment. Remplissez le formulaire pour ajouter le premier.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== Paiements ========== -->
+    <section class="page" id="page-payments" aria-labelledby="payments-title" hidden>
+      <h1 id="payments-title">Paiements</h1>
+
+      <div class="field month-field">
+        <label for="month-filter">Mois</label>
+        <select id="month-filter"></select>
+      </div>
+
+      <div class="payment-groups">
+        <section class="panel group-pending" aria-labelledby="pending-title">
+          <h2 id="pending-title">En attente</h2>
+          <p class="group-total" id="pending-total"></p>
+          <ul class="student-list" id="pending-list"></ul>
+          <p class="empty" id="pending-empty">Aucun paiement en attente.</p>
+        </section>
+
+        <section class="panel group-partial" aria-labelledby="partial-title">
+          <h2 id="partial-title">Partiellement payés</h2>
+          <p class="group-total" id="partial-total"></p>
+          <ul class="student-list" id="partial-list"></ul>
+          <p class="empty" id="partial-empty">Aucun paiement partiel.</p>
+        </section>
+
+        <section class="panel group-paid" aria-labelledby="paid-title">
+          <h2 id="paid-title">Payés</h2>
+          <p class="group-total" id="paid-total"></p>
+          <ul class="student-list" id="paid-list"></ul>
+          <p class="empty" id="paid-empty">Aucun paiement complet.</p>
+        </section>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Vos données restent dans ce navigateur. Elles ne sont pas synchronisées avec vos autres appareils, et effacer les données du navigateur les supprime.</p>
+  </footer>
+
+  <!-- Fenêtre : enregistrer un paiement -->
+  <dialog id="payment-dialog" aria-labelledby="payment-dialog-title">
+    <form id="payment-form" novalidate>
+      <h2 id="payment-dialog-title">Enregistrer un paiement</h2>
+      <p id="payment-info"></p>
+
+      <div class="field">
+        <label for="payment-month">Mois payé</label>
+        <select id="payment-month"></select>
+      </div>
+
+      <div class="field">
+        <label for="payment-amount">Montant payé</label>
+        <input type="number" id="payment-amount" min="0" step="any" inputmode="decimal" aria-describedby="payment-amount-error">
+        <span class="field-error" id="payment-amount-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="payment-date">Date du paiement</label>
+        <input type="date" id="payment-date" aria-describedby="payment-date-error">
+        <span class="field-error" id="payment-date-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="payment-note">Note (facultatif)</label>
+        <textarea id="payment-note" rows="2" maxlength="300"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="button button-primary">Enregistrer le paiement</button>
+        <button type="button" class="button" id="payment-cancel">Annuler</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fenêtre : historique des paiements -->
+  <dialog id="history-dialog" aria-labelledby="history-title">
+    <h2 id="history-title"></h2>
+    <ul class="simple-list" id="history-list"></ul>
+    <p class="empty" id="history-empty">Aucun paiement enregistré pour cet élève.</p>
+    <div class="form-actions">
+      <button type="button" class="button" id="history-close">Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Message de confirmation après une action -->
+  <p class="message" id="message" role="status"></p>
+
+</body>
+</html>
